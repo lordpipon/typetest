@@ -20,7 +20,6 @@ svg{width:17px;height:17px}
 .word{white-space:pre;display:inline-block}
 .word span{display:inline-block}
 .caret{position:relative}
-.caret:before{content:"";position:absolute;left:-1px;width:2px;top:14%;height:72%;background:var(--accent)}
 .wrong{color:#ff7373;text-decoration:underline}
 input{position:absolute;inset:0;width:100%;opacity:0;cursor:text}
 .restart{margin-top:42px;padding:12px}
@@ -33,3 +32,23 @@ strong{display:block;color:var(--accent);font-size:clamp(27px,5vw,56px)}
 @media(max-width:860px){.toolbar{justify-content:center;gap:16px;font-size:13px}.toolbar div{padding:0 12px;gap:14px}.toolbar div+div{border:none}}
 @media(max-width:650px){header,footer{height:70px}nav span{display:none}.toolbar div:first-child{width:100%}.toolbar{gap:14px 0}.toolbar div{gap:10px;padding:0 7px}.test{font-size:min(var(--size),5.4vw);height:8.75em}.restart{margin-top:24px}}
 
+
+.track i{position:absolute;top:.14em;left:0;height:1.47em;width:2px;background:var(--accent);z-index:1;pointer-events:none}
+select{cursor:pointer;background:#0c0e0e;max-width:125px}
+.toggle{color:var(--accent)}
+.pad{position:relative;display:flex;flex-direction:column;justify-content:center;height:clamp(210px,40vh,380px);border:1px solid var(--line);background:#121414;user-select:none;touch-action:manipulation}
+.pad:active:enabled{background:#242318}
+.pad:disabled{cursor:default}
+@keyframes typein{from{transform:translateY(3px);opacity:.5}to{transform:none;opacity:1}}
+@keyframes reveal{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+.track{transition:top .15s ease-out}
+.track i{transition:transform 78ms ease-out}
+.correct,.wrong,.pad strong{animation:typein .14s ease-out}
+.results>div,.pad:disabled strong{animation:reveal .38s ease-out both}
+.results>div:nth-child(2){animation-delay:.08s}
+.results>div:nth-child(3){animation-delay:.16s}
+.results>div:nth-child(4){animation-delay:.24s}
+}
+@media(max-width:950px){nav span{display:none}.toolbar div{border:0!important}.toolbar{gap:12px;justify-content:center}}
+@media(max-width:680px){header{flex-direction:column;height:auto;padding:16px 0;gap:14px}nav{width:100%;justify-content:space-between;gap:5px!important;font-size:12px}nav select{max-width:100px}.toolbar{margin-top:24px}.toolbar div{font-size:12px}.status{font-size:12px}footer{font-size:12px}.results{font-size:14px;gap:12px}}
