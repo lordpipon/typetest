@@ -1,0 +1,1 @@
+{"name":"typetest","private":true,"scripts":{"dev":"next dev","build":"next build --webpack","start":"next start"},"dependencies":{"@fontsource/jetbrains-mono":"^5.3.1","@tailwindcss/postcss":"^4.3.5","lucide-react":"^1.96.0","next":"^16.5.3","postcss":"^8.5.35","react":"^19.3.1","react-dom":"^19.3.1","tailwindcss":"^4.3.5"}}

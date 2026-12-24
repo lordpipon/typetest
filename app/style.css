@@ -1,0 +1,35 @@
+@import "tailwindcss";
+:root{--accent:#ffda35;--line:#303332;color-scheme:dark}
+*{border-color:var(--line)}
+body{background:#0c0e0e;color:#999f9f;font:14px "JetBrains Mono",monospace}
+.shell{width:min(1120px,90%)}
+header{height:96px}footer{height:82px}
+button,b,.status span{display:inline-flex;align-items:center;gap:8px}
+button{cursor:pointer;transition:color .15s}
+button:hover,.correct,.brand{color:#eeefea}
+b,button[aria-pressed=true],.brand svg,.restart:hover{color:var(--accent)}
+.brand{font-size:23px;font-weight:bold;gap:13px;letter-spacing:-1px}
+svg{width:17px;height:17px}
+.brand svg{width:35px;height:35px}
+.toolbar{background:#121414;padding:14px 0;margin-bottom:clamp(42px,9vh,100px)}
+.toolbar div{display:flex;align-items:center;justify-content:center;gap:22px;padding:0 24px}
+.toolbar div+div{border-left:1px solid var(--line)}
+.status{margin-bottom:20px}
+.status b{font-size:19px}
+.test,.results{font-size:min(var(--size,26px),4.6vw);line-height:1.75;height:5.25em;color:#737979}
+.word{white-space:pre;display:inline-block}
+.word span{display:inline-block}
+.caret{position:relative}
+.caret:before{content:"";position:absolute;left:-1px;width:2px;top:14%;height:72%;background:var(--accent)}
+.wrong{color:#ff7373;text-decoration:underline}
+input{position:absolute;inset:0;width:100%;opacity:0;cursor:text}
+.restart{margin-top:42px;padding:12px}
+.restart svg{height:21px;width:21px}
+kbd{padding:2px 7px;border:1px solid var(--line);color:#ccceca}
+dialog{margin:auto;background:#111414;color:#bbc0be;border:1px solid var(--line);width:min(420px,95vw);padding:28px;max-height:70vh}
+dialog::backdrop{background:#000b}
+.results{font-size:16px;height:auto}
+strong{display:block;color:var(--accent);font-size:clamp(27px,5vw,56px)}
+@media(max-width:860px){.toolbar{justify-content:center;gap:16px;font-size:13px}.toolbar div{padding:0 12px;gap:14px}.toolbar div+div{border:none}}
+@media(max-width:650px){header,footer{height:70px}nav span{display:none}.toolbar div:first-child{width:100%}.toolbar{gap:14px 0}.toolbar div{gap:10px;padding:0 7px}.test{font-size:min(var(--size),5.4vw);height:8.75em}.restart{margin-top:24px}}
+
