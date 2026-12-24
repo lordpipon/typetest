@@ -52,3 +52,28 @@ select{cursor:pointer;background:#0c0e0e;max-width:125px}
 }
 @media(max-width:950px){nav span{display:none}.toolbar div{border:0!important}.toolbar{gap:12px;justify-content:center}}
 @media(max-width:680px){header{flex-direction:column;height:auto;padding:16px 0;gap:14px}nav{width:100%;justify-content:space-between;gap:5px!important;font-size:12px}nav select{max-width:100px}.toolbar{margin-top:24px}.toolbar div{font-size:12px}.status{font-size:12px}footer{font-size:12px}.results{font-size:14px;gap:12px}}
+
+.blocked i,.touchLabel{display:none}
+.wrong{background:#ff62621c;color:#ff6666;text-decoration-thickness:2px;text-underline-offset:5px}
+.test input{font-size:18px;touch-action:manipulation}
+@media(pointer:coarse),(max-width:680px){
+.touchLabel{display:inline}
+.shortcut{display:none}
+footer{justify-content:center;height:54px}
+button,select{min-height:40px}
+nav button,nav label{min-width:30px;justify-content:center}
+.toolbar{padding:5px 0;gap:0}
+.toolbar div{padding:0 6px}
+.test{line-height:1.6;height:6.4em}
+.track i{height:1.32em}
+.restart{margin-top:12px}
+}
+@media(pointer:coarse){
+.shell:has(.test:focus-within){min-height:var(--screen)}
+.shell:has(.test:focus-within) :is(header,.toolbar,footer){display:none}
+.shell:has(.test:focus-within) .status{margin:8px 0}
+.test:focus-within{height:4.8em;font-size:min(var(--size),5.4vw,calc(var(--screen) / 10))}
+}
+@media(max-width:365px){nav svg{width:15px}nav label svg{display:none}nav select{max-width:86px}.toolbar div{font-size:11px}}
+.dismiss{display:none}
+@media(pointer:coarse){.shell:has(.test:focus-within) .dismiss{display:flex;order:3;justify-content:center;width:42px}}

@@ -23,21 +23,31 @@ return w+(c.punctuation&&Math.random()<.3?("zh ja".includes(c.lang)?"、。！�
 export default function Page(){
 const [c,config]=useState(initial),[target,set]=useState(pool.join(" ")),[value,type]=useState(""),[start,begin]=useState(0),[now,tick]=useState(0),[done,finish]=useState(null),[panel,show]=useState(""),[history,save]=useState([]),[offset,scroll]=useState(0)
 const input=useRef(),cursor=useRef(),dialog=useRef(),locked=useRef(false)
+const mistakes=useRef(0)
+const bad=value.length>0&&value.at(-1)!==target[value.length-1]
 const L=locale(c.lang)
 const [mouse,swap]=useState(false),[draft,compose]=useState(null)
 const moving=useRef(),composing=useRef(false)
 const timed=c.mode==="time", elapsed=(now-start)/1000, index=value.split(" ").length-1
 function store(key,obj){try{localStorage.setItem(key,JSON.stringify(obj))}catch{}}
 function reset(next=c){
-locked.current=false;compose(null);composing.current=false;document.documentElement.lang=next.lang
+mistakes.current=0;locked.current=false;compose(null);composing.current=false;document.documentElement.lang=next.lang
 config(next);set(generate(next));type("");begin(0);tick(0);finish(null);scroll(0);show("")
 store("prefs",next)
-requestAnimationFrame(()=>input.current?.focus({preventScroll:true}))
+if(!matchMedia("(pointer:coarse)").matches)requestAnimationFrame(()=>input.current?.focus({preventScroll:true}))
 }
 useEffect(()=>{
+const viewport=window.visualViewport
+function resize(){
+document.documentElement.style.setProperty("--screen",(viewport?.height||innerHeight)+"px")
+if(input.current&&document.activeElement===input.current&&matchMedia("(pointer:coarse)").matches)
+input.current.scrollIntoView({block:"center"})
+}
+resize()
+viewport?.addEventListener("resize",resize)
 let prefs=initial
 try{prefs={...initial,...JSON.parse(localStorage.prefs||"{}")};save(JSON.parse(localStorage.tests||"[]"))}catch{}
-reset(prefs)
+reset(prefs);return ()=>viewport?.removeEventListener('resize',resize)
 },[])
 useLayoutEffect(()=>{
 function align(){if(cursor.current&&moving.current){
@@ -49,7 +59,7 @@ align();window.addEventListener("resize",align);return ()=>window.removeEventLis
 function score(v,s){
 let right=0
 for(let i=0;i<v.length;i++)if(v[i]===target[i])right++
-return {wpm:s?Math.round(right*12/s):0,accuracy:v.length?Math.round(right*100/v.length):100,errors:v.length-right,seconds:+s.toFixed(1),mode:c[c.mode]+(timed?"s":" words"),date:Date.now()}
+return {wpm:s?Math.round(right*12/s):0,accuracy:right+mistakes.current?Math.round(right*100/(right+mistakes.current)):100,errors:mistakes.current,seconds:+s.toFixed(1),mode:c[c.mode]+(timed?"s":" words"),date:Date.now()}
 }
 function end(v,s){
 if(locked.current)return
@@ -68,7 +78,7 @@ return ()=>clearInterval(id)
 useEffect(()=>{
 function key(e){
 if(panel||mouse||e.isComposing||composing.current||e.target.tagName==='SELECT')return
-if(e.key==="Escape"||(e.key==="Enter"&&(done||e.target===input.current))){e.preventDefault();reset()}
+if(e.key==="Escape"||(e.key==="Enter"&&(done||e.target===input.current&&!matchMedia("(pointer:coarse)").matches))){e.preventDefault();reset()}
 else if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.target===document.body)input.current?.focus()
 }
 window.addEventListener("keydown",key);return ()=>window.removeEventListener("keydown",key)
@@ -80,9 +90,20 @@ if(e.nativeEvent.isComposing||composing.current){compose(v);return}
 compose(null)
 v=v.normalize("NFC").replaceAll("　"," ").slice(0,target.length)
 if(v===value)return
+if(bad){
+if(v.length>=value.length)return
+v=value.slice(0,-1)
+}else{
+let mismatch=0
+while(mismatch<v.length&&v[mismatch]===target[mismatch])mismatch++
+if(mismatch<v.length){
+mistakes.current++
+v=v.slice(0,mismatch+1)
+}
+}
 if(!start)begin(t)
 tick(t);type(v)
-if(v.length===target.length)end(v,(t-start)/1000)
+if(v===target)end(v,(t-start)/1000)
 }
 function button(k,v,label){
 return <button key={String(v)+k} aria-pressed={c[k]===v} onClick={()=>reset({...c,[k]:v})}>{label??v}</button>
@@ -102,25 +123,25 @@ return <div className="shell flex flex-col mx-auto min-h-svh">
 <div>{button("mode","time",<><Timer/>{L[8]}</>)}{button("mode","words",<><TextCursorInput/>{L[9]}</>)}</div>
 <div>{(timed?[15,30,60,120]:[10,25,50,100]).map(n=>button(c.mode,n))}</div>
 </section>
-<div className="status flex justify-between items-center">
+<div className="status flex justify-between items-center"><button className="dismiss" aria-label={L[23]} onClick={()=>input.current?.blur()}><X/></button>
 <b>{done?"// "+L[10]:timed?<><Timer/>{Math.max(0,c.time-Math.floor(elapsed))}s</>:<>{index+1} / {c.words}</>}</b>
-{start>0&&!done&&c.live?<span>{live.wpm} wpm</span>:<span><Globe/> {L[1]}</span>}
+{start>0&&!done&&c.live?<span>{live.wpm} wpm</span>:<span><KeyboardIcon/> {L[1]}</span>}
 </div>
 {done?<div className="results grid grid-cols-2 sm:grid-cols-4">{["wpm","accuracy","errors","seconds"].map((k,i)=><div key={k}>{i?L[10+i]:"WPM"}<strong>{done[k]}{k==="accuracy"?"%":""}</strong></div>)}</div>:
-<div className="test relative overflow-hidden" style={{"--size":c.size+"px"}} onClick={()=>input.current.focus()}>
+<div className={"test relative overflow-hidden"+(bad?" blocked":"")} style={{"--size":c.size+"px"}} onClick={()=>input.current.focus()}>
 <div className="relative track" style={{top:-offset}}><i ref={moving}/>{target.split(" ").map((word,i)=>{
 let from=pos;pos+=word.length+1
 return <span className="word" key={i}>{[...word+" "].map((ch,j)=>{
 let n=from+j
-return <span key={j} ref={n===value.length?cursor:null} className={n===value.length?"caret":n<value.length?value[n]===ch?"correct":"wrong":""}>{ch}</span>
+return <span key={j} ref={n===value.length-Number(bad)?cursor:null} className={n===value.length?"caret":n<value.length?value[n]===ch?"correct":"wrong":""}>{n<value.length&&value[n]!==ch?(value[n]===" "?"␣":value[n]):ch}</span>
 })}</span>
 })}</div>
-<input aria-label={L[3]} ref={input} value={draft??value} onCompositionStart={()=>composing.current=true} onCompositionEnd={e=>{composing.current=false;change(e)}} onChange={change} onPaste={e=>e.preventDefault()} autoComplete="off" autoCapitalize="none" spellCheck={false} autoCorrect="off"/>
+<input lang={c.lang} inputMode="text" enterKeyHint="done" onSelect={e=>{if(!composing.current){const el=e.currentTarget;el.setSelectionRange(el.value.length,el.value.length)}}} aria-label={L[3]} ref={input} value={draft??value} onCompositionStart={()=>composing.current=true} onCompositionEnd={e=>{composing.current=false;change(e)}} onChange={change} onPaste={e=>e.preventDefault()} autoComplete="off" autoCapitalize="none" spellCheck={false} autoCorrect="off"/>
 </div>}
-<button className="restart mx-auto" title={L[15]+" (Esc)"} aria-label={L[15]} onClick={()=>reset()}><RotateCcw/>{done&&L[14]}</button>
+<button className="restart mx-auto" title={L[15]+" (Esc)"} aria-label={L[15]} onClick={()=>reset()}><RotateCcw/>{done?L[14]:<span className="touchLabel">{L[15]}</span>}</button>
 </main>
-<footer className="flex justify-between items-center border-t"><span><kbd>esc</kbd> {L[15]}</span><button onClick={()=>open("history")}><ChartNoAxesColumn/> {L[4]} [{history.length}]</button></footer></>}
-<dialog ref={dialog} onClose={()=>{show("");input.current?.focus()}}>
+<footer className="flex justify-between items-center border-t"><span className="shortcut"><kbd>esc</kbd> {L[15]}</span><button onClick={()=>open("history")}><ChartNoAxesColumn/> {L[4]} [{history.length}]</button></footer></>}
+<dialog ref={dialog} onClose={()=>{show("");if(!matchMedia("(pointer:coarse)").matches)input.current?.focus()}}>
 <div className="flex justify-between mb-6"><b>// {L[panel==="history"?4:5]}</b><button aria-label={L[23]} onClick={()=>dialog.current.close()}><X/></button></div>
 {panel==="settings"?<>
 <div className="flex gap-5">{L[16]} {[22,26,30].map(n=><button key={n} aria-pressed={c.size===n} onClick={()=>{config({...c,size:n});store("prefs",{...c,size:n})}}>{n}</button>)}</div>
